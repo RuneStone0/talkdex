@@ -369,9 +369,9 @@ INDEX = """<!doctype html>
 """
 
 SKILLS_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Talkdex skills</title><link rel="stylesheet" href="/style.css"></head><body>
+<title>Talkdex skills</title><link rel="stylesheet" href="../style.css"></head><body>
 <header><div class="brand"><h1>Talk<span>dex</span></h1><div class="tag">skills derived from talks</div>
-<div class="tag" style="margin-left:auto"><a href="/index.html">back to talks</a></div></div><div class="stripe"></div></header>
+<div class="tag" style="margin-left:auto"><a href="../index.html">back to talks</a></div></div><div class="stripe"></div></header>
 <div class="skill">{body}</div></body></html>"""
 
 
@@ -421,7 +421,7 @@ def main() -> None:
     cards = []
     for s in skills:
         (sk / f"{s['slug']}.html").write_text(SKILLS_HTML.format(body=s["html"]))
-        cards.append(f"<h2><a href='/skill/{s['slug']}.html'>{html.escape(s['name'])}</a></h2>"
+        cards.append(f"<h2><a href='skill/{s['slug']}.html'>{html.escape(s['name'])}</a></h2>"
                      f"<p>{html.escape(s['description'])}</p>"
                      f"<p class='meta'>{s['words']} words &middot; {len(s['talks'])} source talks &middot; {s['category']}</p>")
     body = ("<h1>Skills</h1>"
