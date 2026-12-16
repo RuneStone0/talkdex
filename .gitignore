@@ -1,0 +1,11 @@
+# build output
+/talkdex/
+
+# transcripts are kept private, see README
+data/defcon/transcripts/
+data/defcon/av/
+data/defcon/subs/
+
+__pycache__/
+*.pyc
+.DS_Store

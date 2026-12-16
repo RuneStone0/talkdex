@@ -1,0 +1,71 @@
+{
+  "generated": "2026-11-27",
+  "note": "Deterministic checks a scanning agent may ask about. Read-only registry: this server never sends traffic. verified means the template was run against scripts/mock_graphql.py and behaved as stated.",
+  "checks": [
+    {
+      "id": "graphql-alias-batching-anypath",
+      "name": "GraphQL alias batching on a discovered endpoint",
+      "klass": "api",
+      "tech": ["graphql", "api"],
+      "template": "data/scan-factory/nuclei/graphql/graphql-alias-batching-anypath.yaml",
+      "severity": "info",
+      "proves": "Six aliased __typename selections all execute inside one HTTP request and one response.",
+      "does_not_prove": "Any authorization failure. On its own this is a rate-limit control weakness, not a reportable bug.",
+      "preconditions": ["The GraphQL URL is already known and in scope", "One POST, no auth required for the probe"],
+      "verified": "2026-11-27 against scripts/mock_graphql.py: fires on a permissive engine at /v2/gql, silent on a hardened one.",
+      "becomes_reportable_when": "It is the transport that lets an authorization probe exceed a rate limit the programme enforces."
+    },
+    {
+      "id": "graphql-array-batching-anypath",
+      "name": "GraphQL array batching on a discovered endpoint",
+      "klass": "api",
+      "tech": ["graphql", "api"],
+      "template": "data/scan-factory/nuclei/graphql/graphql-array-batching-anypath.yaml",
+      "severity": "info",
+      "proves": "An array of two operations is answered in a single response.",
+      "does_not_prove": "Any authorization failure; same limits as the alias check.",
+      "preconditions": ["The GraphQL URL is already known and in scope", "One POST"],
+      "verified": "2026-11-27 against scripts/mock_graphql.py, same A/B as the alias check.",
+      "becomes_reportable_when": "Same as alias batching."
+    },
+    {
+      "id": "graphql-field-suggestion",
+      "name": "Field suggestion leaks schema with introspection off",
+      "klass": "api",
+      "tech": ["graphql"],
+      "template": "upstream: http/misconfiguration/graphql/graphql-field-suggestion.yaml",
+      "severity": "info",
+      "proves": "An error for a misspelled field returns a 'Did you mean' suggestion.",
+      "does_not_prove": "Anything beyond schema disclosure. Low value alone; useful as the input to a targeted BOLA test.",
+      "preconditions": ["GraphQL URL known", "One POST with a deliberately misspelled field"],
+      "verified": "no: upstream template, not yet run against a mock here.",
+      "becomes_reportable_when": "Rarely alone. It feeds the field list for a BOPLA pass."
+    },
+    {
+      "id": "graphql-get-method",
+      "name": "GraphQL accepts GET (CSRF surface)",
+      "klass": "api",
+      "tech": ["graphql"],
+      "template": "upstream: http/misconfiguration/graphql/graphql-get-method.yaml",
+      "severity": "info",
+      "proves": "A query is executed over GET on a state-touching endpoint.",
+      "does_not_prove": "Exploitability: needs a victim session and a side effect before it is a CSRF.",
+      "preconditions": ["GraphQL URL known", "A mutation that changes state is identified first"],
+      "verified": "no: upstream template, not yet run against a mock here.",
+      "becomes_reportable_when": "A GET-executed mutation with a victim-visible side effect."
+    },
+    {
+      "id": "graphql-directive-overloading",
+      "name": "GraphQL directive overloading",
+      "klass": "api",
+      "tech": ["graphql"],
+      "template": "upstream: http/misconfiguration/graphql/graphql-directive-overloading.yaml",
+      "severity": "info",
+      "proves": "The engine accepts a document with repeated directives far past what a client sends.",
+      "does_not_prove": "Impact. It is a DoS-shaped signal and DoS is out of scope almost everywhere.",
+      "preconditions": ["GraphQL URL known", "Programme allows load testing (most do not)"],
+      "verified": "no: upstream template, and the DoS framing means it should stay unqueued unless a programme allows it.",
+      "becomes_reportable_when": "Almost never under a standard bounty policy."
+    }
+  ]
+}
