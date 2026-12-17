@@ -211,6 +211,8 @@ h1 span{color:var(--hazard)}
 input[type=search]{background:#0b0d0f;border:1px solid var(--line);color:var(--fg);font:13px var(--mono);padding:9px 12px;min-width:280px;flex:1;max-width:460px}
 input[type=search]:focus{outline:1px solid var(--hazard);border-color:var(--hazard)}
 .count{color:var(--dim);font-size:12px}
+.tog{display:inline-flex;align-items:center;gap:6px;color:var(--fg);font-size:12px;cursor:pointer;white-space:nowrap}
+.tog input{accent-color:var(--hazard)}
 .wrap{display:grid;grid-template-columns:250px 1fr;gap:0;min-height:calc(100vh - 130px)}
 aside{border-right:1px solid var(--line);padding:16px;position:sticky;top:130px;align-self:start;max-height:calc(100vh - 130px);overflow:auto}
 aside h3{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin:18px 0 8px}
@@ -257,7 +259,7 @@ footer{border-top:1px solid var(--line);color:#5a6470;font-size:11px;padding:14p
 """
 
 APP_JS = """
-const S = {q:'', year:'', track:'', topic:'', shown:300};
+const S = {q:'', year:'', track:'', topic:'', shown:300, onlyT:false};
 let DATA = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -285,6 +287,7 @@ function rail(){
   });
 }
 function match(t){
+  if (S.onlyT && !t.transcript) return false;
   if (S.year && String(t.year) !== S.year) return false;
   if (S.track && t.track !== S.track) return false;
   if (S.topic && !t.topics.includes(S.topic)) return false;
@@ -297,7 +300,10 @@ function match(t){
 function render(){
   const rows = DATA.talks.filter(match);
   const shown = rows.slice(0, S.shown);
-  $('#count').textContent = `${rows.length.toLocaleString()} talks` + (rows.length>S.shown ? ` (showing ${S.shown})` : '');
+  const total = DATA.talks.length;
+  $('#count').textContent = S.onlyT
+    ? `${rows.length.toLocaleString()} transcribed talks${S.year||S.track||S.topic||S.q?' matching':''} of ${total.toLocaleString()}`
+    : `${rows.length.toLocaleString()} talks` + (rows.length>S.shown ? ` (showing ${S.shown})` : '');
   const tr = shown.map(t => `<tr class="row" data-id="${t.id}">
     <td class="yr">${t.year||'?'}</td>
     <td class="tt">${t.transcript?'<span class="badge t">txt</span>':''}${t.skill?'<span class="badge s">skill</span>':''}${esc(t.name)} ${t.speaker?`<em>${esc(t.speaker)}</em>`:''}</td>
@@ -333,6 +339,13 @@ async function boot(){
   DATA = await (await fetch('data/talks.json')).json();
   const s = DATA.stats;
   $('#stats').textContent = `${s.talks.toLocaleString()} talks / ${s.hours.toLocaleString()}h / ${s.transcripts} transcribed / ${s.skills} skills`;
+  if (DATA.stats.transcripts > 0) {
+    // private build: default to the talks we have actually read
+    S.onlyT = true;
+    $('#togWrap').style.display = '';
+    $('#onlyt').checked = true;
+    $('#onlyt').onchange = e => { S.onlyT = e.target.checked; S.shown = 300; render(); };
+  }
   rail(); render();
   $('#q').oninput = e => { S.q = e.target.value; S.shown = 300; render(); };
   $('#more').onclick = () => { S.shown += 500; render(); };
@@ -351,6 +364,7 @@ INDEX = """<!doctype html>
     <div class="tag" id="stats" style="margin-left:auto"></div></div>
   <div class="bar">
     <input id="q" type="search" placeholder="search 4977 talks: graphql, cache poisoning, satellite, kerberos..." autocomplete="off">
+    <label class="tog" id="togWrap" style="display:none"><input type="checkbox" id="onlyt"> transcribed only</label>
     <span class="count" id="count"></span>
     <button class="btn" id="more" style="display:none">load more</button>
     <a class="btn" href="skills.html">skills</a>
